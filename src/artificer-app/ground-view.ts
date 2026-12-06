@@ -219,7 +219,15 @@ const CAMP_ANIM: Readonly<Record<string, Anim>> = {
   build: 'pull', coldPit: 'pull', lidpit: 'pull', storemeat: 'pull', bankfire: 'crouch', preserve: 'crouch', camp: 'pull',
 };
 /** Jobs at camp done in one place: by the fire. The rest go between the fire, the shelter and back. */
-const CAMP_STILL: readonly string[] = ['rest', 'study', 'experiment', 'drawmap', 'treat', 'bankfire', 'preserve'];
+export const CAMP_STILL: readonly string[] = ['rest', 'study', 'experiment', 'drawmap', 'treat', 'bankfire', 'preserve'];
+
+/** Which of the timer's two views a step plays in (#2042). */
+export type StepView = 'ground' | 'camp';
+/** Once the day has played out, the night is at camp. */
+export const NIGHT_VIEW: StepView = 'camp';
+export function viewFor(_need: Need | null, _id: string, _walkLength: number): StepView {
+  throw new Error('not implemented (#2042)');
+}
 /** What the work sets up beside it, so there is always something there to gather. */
 const NEED_THING: Readonly<Partial<Record<Need, Thing | 'water'>>> = { timber: 'birch', forage: 'bush', stone: 'stones', water: 'water' };
 
