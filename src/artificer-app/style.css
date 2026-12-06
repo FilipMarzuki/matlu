@@ -22,6 +22,10 @@
     --box-ornament: none; --box-glow: none;
     --display: "Silkscreen", "Courier New", monospace;
     --body: "Chakra Petch", system-ui, sans-serif;
+    /* The one gap between the blocks stacked on PLAN (the header, the status bar, the "where you
+       stand" row, the weather box, the rations note, and on a phone the queue strip, the actions
+       and the journal): the same everywhere, so the column reads as one stack. */
+    --stack-gap: 12px;
   }
   * { box-sizing: border-box; }
   body {
@@ -311,7 +315,7 @@
    pain, injuries, the night, the outlook) sits behind the ⋯ in `.compactmore`, which opens inside
    the bar under its line. The "where you stand" line is the exception: a row of its own under the
    bar (`.standrow`, #1951). */
-.statusbar.compact { display: block; padding: 4px 10px; }
+.statusbar.compact { display: block; padding: 4px 10px; margin: 0 0 var(--stack-gap); }
 /* Not a scroll container (#1947): with `overflow-x: auto` a line too long for a phone scrolled its
    end, the ⋯, out of view instead of making room, and (overflow-x forces overflow-y too) it clipped
    the food popover under the 🍖. The line makes room instead: the stores box gives way (below). */
@@ -407,7 +411,7 @@
 /* A phone in portrait: one column, the queue's strip first. Its zone steps aside, so the strip is
    the grid's own item and stays frozen the whole way down the plan; the actions scroll under it. */
 @media (max-width: 699px) {
-  .plan.sideq, .plan.sideq.noq { grid-template-columns: minmax(0, 1fr); grid-template-areas: "q" "acts" "more"; gap: 8px; }
+  .plan.sideq, .plan.sideq.noq { grid-template-columns: minmax(0, 1fr); grid-template-areas: "q" "acts" "more"; gap: var(--stack-gap); }
   .plan.sideq > .planqzone { display: contents; }
   .plan.sideq .planq { grid-area: q; align-self: start; z-index: 4; padding: 7px 8px; box-shadow: 0 6px 14px rgba(0,0,0,.28); }
   .plan.sideq .planq:not(.stripopen) > .planqfull { display: none; }
@@ -832,7 +836,7 @@ body { min-height: 100vh; }
   .skill .sl.super { color: #c9a8ff; text-shadow: 0 0 8px rgba(160,120,255,.6); }
 
 /* Season strip, winter outlook and thaw summary (#1308) */
-.seasonbox { margin-bottom: 14px; padding-block: 10px; }
+.seasonbox { margin-bottom: var(--stack-gap); padding-block: 10px; }
 .seasonstrip .bars { display: flex; align-items: flex-end; gap: 1px; height: 34px; }
 .seasonstrip .bars i { flex: 1 1 0; min-width: 0; border-radius: 1px 1px 0 0; background: rgba(200,146,42,.55); }
 .seasonstrip .bars i.winter { background: rgba(159,216,255,.6); }
@@ -891,7 +895,7 @@ body { min-height: 100vh; }
 .wxintrobox .guidetip { margin: 0 0 12px; }
 .guidetip .guideok { flex: none; }
 /* The first meal's note (#1848): a small card at the top of PLAN, the morning after the first night. */
-.rationsnote { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; margin: 0 0 14px; border-color: var(--gold); }
+.rationsnote { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; margin: 0 0 var(--stack-gap); border-color: var(--gold); }
 .rationsnote .eyebrow { grid-column: 1 / -1; margin-bottom: 4px; }
 .rationsnote .rnline { grid-column: 1; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.45; }
 .rationsnote .rnwhere { grid-column: 1; margin: 4px 0 0; color: var(--dim); font-size: 13px; line-height: 1.45; font-style: italic; }
@@ -1493,6 +1497,13 @@ html.backdrop body { background: transparent; }
 html.backdrop #app > header, html.backdrop #app > .ledewrap, html.backdrop #app > .tabbar, html.backdrop #app > .tabrow {
   background: var(--bg); box-shadow: 0 0 0 8px var(--bg); border-radius: 4px;
 }
+/* The header's plate stays inside the page column: padding in place of the spread shadow, so its
+   edges are the status bar's and the boxes' edges, and its words start where the bar's do. */
+html.backdrop #app > header { box-shadow: none; padding: 6px 10px; border-radius: 11px; }
+/* On a wide screen (#1998) the rows over the plan are budgeted (the first card near the top), so the
+   plate's padding is paid for from the page's top padding and the old 6px under the header, not
+   added to the stack: the bar starts where it did. Narrower, the header is one block of the stack. */
+@media (min-width: 901px) { html.backdrop #app > header { margin-top: -6px; margin-bottom: 6px; } }
 html.backdrop .statusbar { background: var(--panel); }
 html.backdrop .resolve { background: linear-gradient(rgba(255,224,102,.05), rgba(255,224,102,.05)), var(--bg); }
 html.backdrop .resolve.ice { background: linear-gradient(rgba(159,216,255,.05), rgba(159,216,255,.05)), var(--bg); }
@@ -1610,7 +1621,7 @@ html.backdrop .resolve.ice { background: linear-gradient(rgba(159,216,255,.05), 
 
 /* ── The two-row header (#1824, meny.ts headerRows, vital-words.ts) ─────────── */
 /* Row 1 (place, day, ⚙, feedback) never wraps: the title shrinks first, then the ⚙ drops its word. */
-header.tworow { display: block; }
+header.tworow { display: block; margin-bottom: var(--stack-gap); }
 .hrow { display: flex; align-items: center; gap: 8px 12px; min-width: 0; }
 .hrow1 { flex-wrap: nowrap; }
 .hrow1 h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
@@ -1730,7 +1741,7 @@ header.tworow { display: block; }
    line. It sits on the page itself (over the living backdrop, #1802), so the line's tint goes over
    the panel colour, as it did in the panel. The row holds the focus picker the line opens
    (`.focuspop` is absolute), so the picker opens just under the line. */
-.standrow { position: relative; margin: -4px 0 16px; }
+.standrow { position: relative; margin: 0 0 var(--stack-gap); }
 .standrow .standline { background: linear-gradient(rgba(77,212,240,.07), rgba(77,212,240,.07)), var(--panel); }
 .standrow .standline.locked { background: linear-gradient(rgba(255,90,90,.08), rgba(255,90,90,.08)), var(--panel); }
 /* The picker in the row stacks as it did inside the bar: over the frozen queue (`.planq`, z-index 4),
