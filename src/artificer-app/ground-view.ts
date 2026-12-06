@@ -221,12 +221,25 @@ const CAMP_ANIM: Readonly<Record<string, Anim>> = {
 /** Jobs at camp done in one place: by the fire. The rest go between the fire, the shelter and back. */
 export const CAMP_STILL: readonly string[] = ['rest', 'study', 'experiment', 'drawmap', 'treat', 'bankfire', 'preserve'];
 
-/** Which of the timer's two views a step plays in (#2042). */
+/**
+ * Which of the timer's two views a step plays in (#2042). The owner: "fully top down for
+ * exploration, gathering and anything where you travel. For stationary actions like studying …
+ * 2D front facing JRPG style." So:
+ * - a step that goes somewhere, a skipped one (where they stand), and work at camp that walked
+ *   first (Make camp at a place you know) or moves between the fire and the shelter (build, the
+ *   cold pit, the larder): the top-down ground;
+ * - the still jobs by the fire (`CAMP_STILL`), crafting and tinkering: the camp scene
+ *   (camp-scene.ts), the Warden seen from the front.
+ * The same inputs `sceneOf` gets, so main.ts decides once per step. Pure.
+ */
 export type StepView = 'ground' | 'camp';
-/** Once the day has played out, the night is at camp. */
+/** Once the day has played out, the night is at camp: asleep by the fire. */
 export const NIGHT_VIEW: StepView = 'camp';
-export function viewFor(_need: Need | null, _id: string, _walkLength: number): StepView {
-  throw new Error('not implemented (#2042)');
+/** Crafting at camp is bench work: any recipe (`craft:<id>`), and tinkering. */
+const CAMP_BENCH = (id: string): boolean => id.startsWith('craft:') || id === 'tinker';
+export function viewFor(need: Need | null, id: string, walkLength: number): StepView {
+  if (need !== 'camp' || walkLength > 1) return 'ground';
+  return CAMP_STILL.includes(id) || CAMP_BENCH(id) ? 'camp' : 'ground';
 }
 /** What the work sets up beside it, so there is always something there to gather. */
 const NEED_THING: Readonly<Partial<Record<Need, Thing | 'water'>>> = { timber: 'birch', forage: 'bush', stone: 'stones', water: 'water' };
