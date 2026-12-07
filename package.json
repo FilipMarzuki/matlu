@@ -62,7 +62,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.0.0",
     "@capacitor/core": "^8.6.3",
     "@logtail/browser": "^0.6.1",
     "@modelcontextprotocol/server": "^2.4.0",
