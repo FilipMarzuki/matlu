@@ -63,7 +63,7 @@
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/cli": "^9.0.0",
-    "@capacitor/core": "^8.6.3",
+    "@capacitor/core": "^9.0.0",
     "@logtail/browser": "^0.6.1",
     "@modelcontextprotocol/server": "^2.4.0",
     "@supabase/supabase-js": "^2.120.0",
