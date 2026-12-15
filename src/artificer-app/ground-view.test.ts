@@ -14,7 +14,7 @@ import { landOfRun } from '../artificer/world/hex-window';
 import type { Biome } from '../artificer/world/reach';
 import { enqueue, makeWarden, type AppState } from './controller';
 import {
-  CELL, GROUND_COUNT, GROUND_TILES, ICE_TILES, SNOWY_TILES, THINGS, cellOf, groundAt, hash, key, middleOf, poseAt, retrace, sceneOf, thingAt, tileAt, walkingShare,
+  CAMP_STILL, CELL, GROUND_COUNT, GROUND_TILES, ICE_TILES, NIGHT_VIEW, SNOWY_TILES, THINGS, cellOf, groundAt, hash, key, middleOf, poseAt, retrace, sceneOf, thingAt, tileAt, viewFor, walkingShare,
   type GroundWorld, type Need, type P, type Scene,
 } from './ground-view';
 import { ART_SQUARE, THING_ART, THING_CELL, THING_COUNT, THINGS_ACROSS, WARDEN_ANIMS, WARDEN_CELL, WARDEN_DIRS, wardenFrame } from './ground-draw';
@@ -350,5 +350,42 @@ describe('the art (#2022, #2027)', () => {
     const paths = [...src.matchAll(/'(\/assets\/[^']+\.png)'/g)].map(m => m[1]);
     expect(paths.length).toBe(3);
     for (const p of paths) expect(() => readFileSync(`public${p}`), p).not.toThrow();
+  });
+});
+
+// #2042 — which view a step plays in: the ground for travel and field work, the camp scene for still work.
+describe('viewFor (#2042 acceptance)', () => {
+  it('1. a step that goes somewhere plays on the ground, whatever its id or walk', () => {
+    for (const need of ['timber', 'water', 'forage', 'stone', 'game', 'high', 'look'] as Need[]) {
+      expect(viewFor(need, 'wood', 3)).toBe('ground');
+      expect(viewFor(need, 'study', 1)).toBe('ground');
+    }
+  });
+
+  it('2. a skipped step (no need) plays on the ground, where they stand', () => {
+    expect(viewFor(null, 'study', 1)).toBe('ground');
+  });
+
+  it('3. work at camp that walked first (Make camp at a place you know) plays on the ground', () => {
+    expect(viewFor('camp', 'camp', 3)).toBe('ground');
+  });
+
+  it('4. every still job at camp plays in the camp scene', () => {
+    expect(CAMP_STILL.length).toBeGreaterThan(0);
+    for (const id of CAMP_STILL) expect(viewFor('camp', id, 1)).toBe('camp');
+  });
+
+  it('5. crafting and tinkering at camp play in the camp scene', () => {
+    expect(viewFor('camp', 'craft:stone-knife', 1)).toBe('camp');
+    expect(viewFor('camp', 'tinker', 1)).toBe('camp');
+  });
+
+  it('6. camp work that moves between the fire and the shelter plays on the ground', () => {
+    for (const id of ['build', 'coldPit', 'lidpit', 'storemeat', 'camp']) expect(viewFor('camp', id, 1)).toBe('ground');
+  });
+
+  it('7. pure: the same answer twice, and the night is at camp', () => {
+    expect(viewFor('camp', 'study', 1)).toBe(viewFor('camp', 'study', 1));
+    expect(NIGHT_VIEW).toBe('camp');
   });
 });
