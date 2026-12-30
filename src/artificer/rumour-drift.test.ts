@@ -30,7 +30,8 @@ const root = join(__dirname, '..', '..');
 const EVERYONE: readonly Person[] = [...Object.values(VILLAGES).flatMap(v => v.people), ...TRAVELLERS];
 const PERSON = (id: string): Person => EVERYONE.find(p => p.id === id)!;
 /** A new game's rules: every switch at its default, so `rumour-drift` and `humans-on-the-road` on. */
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 /** The same game as #1580 shipped it. */
 const FIRST = { ...ON, 'rumour-drift': false };
 const rumour = (id: string): RumourEntry => claimEntries().rumours.find(r => r.id === id)!;

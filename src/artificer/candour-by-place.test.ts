@@ -177,7 +177,7 @@ describe('Given the caravan road, when the switch is on, then each village’s p
 });
 
 /** The switches a new game has, with this one set as given. */
-const switches = (on: boolean): Record<string, boolean> => ({ ...ruleFeatures(), 'candour-by-place': on });
+const switches = (on: boolean): Record<string, boolean> => ({ ...ruleFeatures(), 'brumon-road': false, 'candour-by-place': on });
 
 /** A Warden on the caravan road at Hollowford (the first village), as knowledge-questions.test.ts builds one. */
 function atHollowford(features: Record<string, boolean>, trust: Record<string, number>): RoadState {

@@ -24,9 +24,26 @@ The master is the board game's own repo, which is private. **This repo is public
 | Mana | Rising, while the walls between the worlds grow thin | The Myst thinning around the Reach (the Dry) |
 | Rule | A Tenking, and the title of High Hersir, which the clans compete for | The Highfang and the council |
 
+## The caravan road
+
+Built behind the `brumon-road` rule switch (#2066, #2067), on for new games; a game saved before it keeps the old people and city. The owner approved the cast on 2026-12-30, clan customs included.
+
+| Where | Who |
+| --- | --- |
+| Hollowford | Maren (Ukami, wolf), Tobin (Tangrim, raccoon dog), Isa (Refune, fox), Orrin (Galtsu, boar) |
+| Saltmere | Hedda (Skelumi, tortoise), Yrsa (Ukami), Gunnar (Rakoi, carp), Liv (Bjuma, bear), and Anselm, a Pandor and a guest from far away |
+| Kestrel Gate | Veit (Tobra, tiger), Sabine (Galtsu), Arvid (Tangrim), and Runa, the one dwarf on the road |
+| The caravan | Bodil (Bjuma), Pim (Tangrim), Ottilia (Skelumi), Runa (Kravn, crow) |
+| The end of the road | Hallmachi, the town by the Imperial Court |
+
+The Court Heralds take the place of the Vidde Accords, and Eldyama that of the Dyprike. The Compact stays, as the Tangrim's own network.
+
+How it works: only words and who people are change, never ids or numbers (`src/artificer/brumon-words.ts`).
+
+- `content/brumon-road.json` has each old line and its new one. To change a line someone says, change `now` there, and its Swedish in `i18n/sv/brumon.ts`.
+- `content/brumon-clans.json` has what a clan's members say of their own ways. Entries marked `invented` were written to fit and wait for the owner's review.
+- A new line for the road needs both tellings while the switch exists. Never write the old names (Mistheim as a city, goblins, Vidde…) into a line for a new game: `brumon-road.test.ts` fails on them.
+
 ## What isn't settled
 
 - Whether [Classes] and levels exist in Brúmon. Don't add new ones to the Artificer's road until the owner says.
-- The new cast of the road (#2066) and the city's name (#2067).
-
-Until those are built, the game still plays with the old villages. The gap is known: don't patch single lines to close it.

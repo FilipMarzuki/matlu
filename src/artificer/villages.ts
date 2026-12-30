@@ -18,6 +18,7 @@
 
 import type { SkillId } from './skills';
 import { featureOn, type FeatureSwitches } from './features';
+import { brumonOn } from './brumon-words';
 
 export type Role = 'trader' | 'teacher' | 'healer' | 'elder' | 'smith' | 'hunter' | 'caravaneer' | 'tinker';
 
@@ -44,7 +45,13 @@ export interface Teaching {
  * TitleCase id: the 15 first named, and the two human Peoples, the Riksfolk and the Strandfolk
  * (#1623), since a human walks the road (#1631, `asPlayed`). The Wildkin, the 16th, don't yet.
  */
-export type People = 'Bergfolk' | 'Lövfolk' | 'Markfolk' | 'Viddfolk' | 'Steinfolk' | 'Pandor' | 'Deepwalkers' | 'Merfolk' | 'Goblins' | 'Fae' | 'Giants' | 'Dragons' | 'Everstill' | 'Constructs' | 'Remnants' | 'Riksfolk' | 'Strandfolk';
+/**
+ * A clan of Brúmon someone on the road belongs to (#2066, `brumon-road`): a wolf is an Ukami. In
+ * the code a clan is a People like the others, so all that reads `people` works for both.
+ */
+export type Clan = 'Ukami' | 'Tangrim' | 'Refune' | 'Galtsu' | 'Skelumi' | 'Rakoi' | 'Bjuma' | 'Tobra' | 'Kravn';
+
+export type People = Clan | 'Bergfolk' | 'Lövfolk' | 'Markfolk' | 'Viddfolk' | 'Steinfolk' | 'Pandor' | 'Deepwalkers' | 'Merfolk' | 'Goblins' | 'Fae' | 'Giants' | 'Dragons' | 'Everstill' | 'Constructs' | 'Remnants' | 'Riksfolk' | 'Strandfolk';
 
 export interface Person {
   id: string;
@@ -298,11 +305,26 @@ export const APPRAISE_HOURS = 1;
 export const HUMANS_ON_THE_ROAD: Readonly<Record<string, People>> = { 'hf-maren': 'Riksfolk' };
 
 /**
+ * The road's people as Brúmon has them (#2066, behind the `brumon-road` rule switch): the cast the
+ * owner approved. Two aren't here because they stay who they were: Anselm, a Pandor and a guest
+ * from far away, and Runa of the Gate, the one dwarf on the road.
+ */
+export const BRUMON_CAST: Readonly<Record<string, Clan>> = {
+  'hf-maren': 'Ukami', 'hf-tobin': 'Tangrim', 'hf-isa': 'Refune', 'hf-orrin': 'Galtsu',
+  'sm-hedda': 'Skelumi', 'sm-yrsa': 'Ukami', 'sm-gunnar': 'Rakoi', 'sm-liv': 'Bjuma',
+  'kg-veit': 'Tobra', 'kg-sabine': 'Galtsu', 'kg-arvid': 'Tangrim',
+  'cv-bodil': 'Bjuma', 'cv-pim': 'Tangrim', 'cv-ottilia': 'Skelumi', 'cv-runa': 'Kravn',
+};
+
+/**
  * `p` as a run plays them, by its saved rule switches: with `humans-on-the-road` on, their People
- * from HUMANS_ON_THE_ROAD; off (and in every run from before the switch), as written. Returns `p`
+ * from HUMANS_ON_THE_ROAD; with `brumon-road` on, their clan, which
+ * comes first (Maren is a wolf then, not a human); off (and in every run from before the switch), as written. Returns `p`
  * itself when nothing changes, so callers that compare people keep working.
  */
 export function asPlayed(p: Person, features: FeatureSwitches | undefined): Person {
+  const clan = brumonOn(features) ? BRUMON_CAST[p.id] : undefined;
+  if (clan) return { ...p, people: clan };
   const people = HUMANS_ON_THE_ROAD[p.id];
   return people && people !== p.people && featureOn(features, 'humans-on-the-road') ? { ...p, people } : p;
 }

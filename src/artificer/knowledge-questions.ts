@@ -41,7 +41,7 @@ import { answerFor, type Answer } from './asks';
 import { ALL_FACTS, answerOf, factsFor, hasScopeFacts, keptLine, passedOn, resolve } from './facts';
 import type { Fact, Keeping, Lie, ScopeKind, Standing } from './knowledge';
 import {
-  CUSTOM_KINDS, candourOf, cultureLore, effectiveCandour, matchLore, peopleLore, scopedClaims, topicKeyOf, voicedAt, voicingGates,
+  CUSTOM_KINDS, allClanLore, candourOf, cultureLore, effectiveCandour, matchLore, peopleLore, scopedClaims, topicKeyOf, voicedAt, voicingGates,
   type LoreScope, type LoreTopic, type Place, type ScopedClaim, type Voicing,
 } from './culture-lore';
 import { NAMED, bestKnownMatch, deflectionOf, matchQuestion, patternsOf, questionFor, HINTS } from './free-questions';
@@ -49,7 +49,8 @@ import { featureOn, type FeatureSwitches } from './features';
 import { focusInline, parseFocus } from './focus';
 import { TOPICS, TOPIC_KINDS } from './topics';
 import { SKILL_IDS } from './skills';
-import { asPlayed, personById, type Person } from './villages';
+import { brumonOn } from './brumon-words';
+import { TRAVELLERS, asPlayed, personById, type Person } from './villages';
 import { isPastKey, pastAbout, pastPatterns } from './past-topics';
 import conceptsRegistry from './content/concepts.json';
 
@@ -102,6 +103,9 @@ export function loreKeyOf(claims: readonly ScopedClaim[]): string | null {
   return `${holders.map(topicKeyOf).join('+')}/${topic}${ofs.length ? `/${ofs.map(topicKeyOf).join('+')}` : ''}`;
 }
 
+/** Who `id` is, the caravan's own too (`personById` knows the villages' people alone): a traveller has ways to tell of as well. */
+const onTheRoad = (id: string): Person | undefined => personById(id) ?? TRAVELLERS.find(p => p.id === id);
+
 /** Whether `p` belongs to a People or culture: the only lore anyone answers from is their own. */
 const belongsTo = (p: Person, s: LoreScope): boolean => (s.kind === 'people' ? p.people === s.id : p.culture === s.id);
 
@@ -118,14 +122,20 @@ export function loreClaims(p: Person, key: string): ScopedClaim[] | null {
   return claims.length ? claims : null;
 }
 
+/** The groups someone on Brúmon's road can hold a view of: its clans, and the two Peoples who are guests there. */
+const ON_BRUMONS_ROAD: ReadonlySet<string> = new Set([...allClanLore().map(c => c.id), 'Pandor', 'Bergfolk']);
+
 /**
  * The lore key `p` answers `q` (a question as `questionFor` leaves it) with, or null. A question
  * putting a view to them about nothing the lore knows ("What do you think of the caravan?")
  * isn't asking about their ways, though `matchLore` would read it as their values: no match.
+ * On Brúmon's road (#2066) neither is a view of a People Brúmon doesn't have on it: cultures hold
+ * views of goblins and the Vidde, whom nobody there has met.
  */
-function loreKeyFor(p: Person, q: string): string | null {
+function loreKeyFor(p: Person, q: string, features: FeatureSwitches | undefined): string | null {
   const m = matchLore(q, p);
   if (!m || (m.query.topic === 'view' && !m.query.subject && !m.query.of)) return null;
+  if (brumonOn(features) && m.claims.some(c => c.of && !ON_BRUMONS_ROAD.has(c.of.id))) return null;
   return loreKeyOf(m.claims);
 }
 
@@ -188,9 +198,9 @@ export function matchFreeQuestion(personId: string, question: string, answered: 
   const known = bestKnownMatch(personId, q, answered, facts);
   if (known && known.score >= NAMED) return known.key;
   // Their People as the run plays them (#1631): with humans on the road, Maren's is the Riksfolk.
-  const found = personById(personId);
+  const found = onTheRoad(personId);
   const p = found ? asPlayed(found, features) : undefined;
-  const lore = p ? loreKeyFor(p, q) : null;
+  const lore = p ? loreKeyFor(p, q, features) : null;
   if (lore) return lore;
   if (known) return known.key;
   return featureOn(features, 'referrals') ? referralTopic(personId, q, facts) : null;
@@ -205,12 +215,12 @@ export function matchFreeQuestion(personId: string, question: string, answered: 
  */
 export function isQuestionTopic(personId: string, topic: string, facts: readonly Fact[] = ALL_FACTS): boolean {
   if (answerFor(personId, topic, facts)) return true;
-  // Either way they can be played (#1631): as written, or with humans on the road.
-  const p = personById(personId);
+  // Either way they can be played (#1631): as written, with humans on the road, or as one of Brúmon's clans (#2066).
+  const p = onTheRoad(personId);
   // A place's history (#1656): its facts are a seed's, which the API doesn't have for a web
   // question, so any history topic a question could name counts, asked of a village's people.
   if (p && isPastKey(topic) && pastPatterns(topic).length) return true;
-  if (p && (loreClaims(p, topic) || loreClaims(asPlayed(p, { 'humans-on-the-road': true }), topic))) return true;
+  if (p && (loreClaims(p, topic) || loreClaims(asPlayed(p, { 'humans-on-the-road': true }), topic) || loreClaims(asPlayed(p, { 'brumon-road': true }), topic))) return true;
   const r = resolve(personId, topic, 0, { facts });
   return r?.kind === 'unknown' && r.referral !== null;
 }

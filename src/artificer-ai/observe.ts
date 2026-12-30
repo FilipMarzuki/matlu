@@ -37,12 +37,13 @@ import { maxLoad, comfortableLoad, strainRecovery, GEAR_ITEMS, EXHAUSTED_DRAIN, 
 import type { SiteId } from '../artificer/region1';
 import { builtWarmthOn, siteShelterText, SHELTER_TEXT, WIND_EXPOSURE, DAMP, BED_WARMTH } from '../artificer/built-warmth';
 import { nightLineForAi, thermalOn } from '../artificer/thermal';
-import { featureOn } from '../artificer/features';
+import { featureOn, type FeatureSwitches } from '../artificer/features';
 import { HUNT_ODDS_WORDS, huntingGearOn, BOW_SINEW, SINEW_SMALL, SINEW_DEER } from '../artificer/hunting-gear';
 import { scavengersOn, lidOn, walledLarderOn, protectionWord, LONG_AWAY_HOURS, LID_COST, MICE_FREE_DAYS, bankedFireOn, BANK_FIREWOOD, BANK_HOURS, BANK_HOURS_PER_FIREWOOD, BANK_WORK_HOURS } from '../artificer/camp-scavengers';
 import { directedOn, awayFromCamp, walkBackHours, HEAD_OUT_HOURS, LOOK_HOURS, LOOK_SQUARES, sightlinesOn } from '../artificer/directed-explore';
 import { walkOn, whereLine, WALK_RULES } from '../artificer/walk-the-map';
 import { headingLine, NEEDLE_PULL_DAYS } from '../artificer/compass-heading';
+import { brumonWordsFor } from '../artificer/brumon-words';
 import { distanceOn, measuredFromCamp, ringWordsFor, DISTANCE_AT } from '../artificer/distance-words';
 import { descriptiveMapOn, describeLand, mapMode, mapNeeds, noCampYet } from '../artificer/descriptive-map';
 import { mapLearningOn, mapSessionOpen, mapUnlockNeedTexts, MAP_DRAW_HOURS } from '../artificer/map-learning';
@@ -554,7 +555,8 @@ export function observe(s: Region1State, notes: readonly string[] = [], found: r
     lines.push('JOURNAL (latest):');
     for (const l of yesterday.slice(-14)) lines.push(`- D${l.day} ${l.text}`);
   }
-  return lines.join('\n');
+  // As this run tells the road (#2066, brumon-words.ts).
+  return brumonWordsFor(s.config.world.features, lines.join('\n'));
 }
 
 // ── The road (#1251) ────────────────────────────────────────────────────────
@@ -563,7 +565,7 @@ export function observe(s: Region1State, notes: readonly string[] = [], found: r
  * The road's rules, sent once as the first road message (the Region 1 rules stay the
  * system prompt, so the cached prefix is untouched). Static, like RULES.
  */
-export const ROAD_RULES = `THE CARAVAN ROAD — you survived the winter. The spring caravan carries you to Mistheim: travel days on the wagon, and stays of a few days in three villages (Hollowford, Saltmere, Kestrel Gate). The caravan keeps its own schedule — it moves on whether you're ready or not.
+export const ROAD_RULES = `THE CARAVAN ROAD — you survived the winter. The spring caravan carries you to the city at the end of the road: travel days on the wagon, and stays of a few days in three villages (Hollowford, Saltmere, Kestrel Gate). The caravan keeps its own schedule — it moves on whether you're ready or not.
 
 Each day: choose road actions in order; they run until the day's 16 hours are spent, then you sleep. On the wagon the caravan waters you; in a village you drink your own water. Food comes from your stores every night as before. Nights on the road are never cold.
 
@@ -611,6 +613,8 @@ export function observeEncounter(s: Region1State, notes: readonly string[] = [])
   const p = s.pending;
   const t = p ? encounterById(p.id) : undefined;
   if (!p || !t) return '';
+  // A road encounter hands over the road's state, which keeps the run's switches on itself (session.ts).
+  const features = p.action === 'road' ? (s as { features?: FeatureSwitches }).features : s.config.world.features;
   const v = s.vitals, st = s.stores;
   const lines = [
     // On the caravan road (#1349) there are no rings, and marks are part of what you have.
@@ -632,7 +636,8 @@ export function observeEncounter(s: Region1State, notes: readonly string[] = [])
     }),
     'Reply with ONLY {"thoughts": "<one sentence>", "choice": "<option id>"}.',
   ];
-  return lines.join('\n');
+  // As this run tells the road (#2066, brumon-words.ts).
+  return brumonWordsFor(features, lines.join('\n'));
 }
 
 /**
@@ -656,7 +661,8 @@ export function observeMeeting(reach: Region1State, m: Meeting, notes: readonly 
     }),
     'Reply with ONLY {"thoughts": "<one sentence>", "choice": "<option id>"}.',
   ];
-  return lines.join('\n');
+  // As this run tells the road (#2066, brumon-words.ts).
+  return brumonWordsFor(reach.config.world.features, lines.join('\n'));
 }
 
 /** The places you remember, in a line (#1381): memory used of capacity, then each pin and what it does. */
@@ -797,7 +803,8 @@ export function observeRoad(r: RoadState, notes: readonly string[] = []): string
     lines.push('JOURNAL (latest):');
     for (const l of recent.slice(-14)) lines.push(`- D${l.day} ${l.text}`);
   }
-  return lines.join('\n');
+  // As this run tells the road (#2066, brumon-words.ts).
+  return brumonWordsFor(r.features, lines.join('\n'));
 }
 
 /**

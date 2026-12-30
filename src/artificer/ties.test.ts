@@ -23,7 +23,8 @@ import { createRoad, endRoadDay, villageOf, type RoadState } from './road';
 
 const root = join(__dirname, '..', '..');
 const EVERYONE: readonly Person[] = [...Object.values(VILLAGES).flatMap(v => v.people), ...TRAVELLERS];
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 const OFF = { ...ON, ties: false };
 
 /** A Warden out of the Reach with `deeds`, in a world with `features`, riding on until `until` says stop. */

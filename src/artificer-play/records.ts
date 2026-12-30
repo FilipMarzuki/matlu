@@ -195,9 +195,9 @@ export function percentBeaten(run: Rankable, others: readonly Rankable[]): numbe
   return Math.round((100 * score) / others.length);
 }
 
-/** A short line for how a run ended: "died on day 11", "survived the winter (hale)", "reached Mistheim". */
+/** A short line for how a run ended: "died on day 11", "survived the winter (hale)", "reached the city". */
 export function outcomeLine(r: Pick<Run, 'outcome' | 'stage' | 'grade' | 'endDay'>): string {
-  if (r.outcome === 'arrived') return 'reached Mistheim';
+  if (r.outcome === 'arrived') return 'reached the city';
   if (r.stage === 'road') return `${r.outcome} on the road, day ${r.endDay}`;
   if (r.outcome === 'survived') return `survived the winter${r.grade ? ` (${r.grade})` : ''}`;
   return `${r.outcome} on day ${r.endDay}`;

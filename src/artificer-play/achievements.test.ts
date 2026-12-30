@@ -72,7 +72,7 @@ describe('Achievements (#1559)', () => {
     expect(byId(list, 'reached-mistheim').status).toBe('earned');
     expect(byId(list, 'reached-mistheim').detail).toContain('50% of 2 runs');
     expect(byId(achievementsOf(run({ outcome: 'survived', grade: 'hale' }), []), 'reached-mistheim').status).toBe('missed');
-    expect(achievementLines(list)).toEqual(['Reached Mistheim: Made it to Mistheim. 50% of 2 runs do.']);
+    expect(achievementLines(list)).toEqual(['Reached the city: Made it to the city. 50% of 2 runs do.']);
   });
 
   it('counts ties as half, as percentBeaten does', () => {

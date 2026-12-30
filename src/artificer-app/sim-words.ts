@@ -46,6 +46,7 @@ import { allCultureLore } from '../artificer/culture-lore';
 import { knownSpot, parseSpotId, siteKnowledge, siteRating, siteRatingsOn, type CampSpot, type SiteFact } from '../artificer/camp-sites';
 import { buildsPerSiteOn, moveNotes, pitFoodChoice, type BuildItem } from '../artificer/camp-builds';
 import { distanceOn } from '../artificer/distance-words';
+import { brumonOn, retell } from '../artificer/brumon-words';
 import { builtWarmthOn } from '../artificer/built-warmth';
 
 /** Whether a string is a catalog key (for ids that may have no entry: a concept from the wider web, a modded tool). */
@@ -56,22 +57,33 @@ const tOr = (t: T, key: string, fallback: string): string => (isKey(key) ? t(key
 
 // ── Distance, not rings (#1752) ─────────────────────────────────────────────
 
-/** The `t`s that ask for a key's `.dist` version first, by the `t` they wrap: one each, so `simLine`'s cache keeps working. */
-const DIST_T = new WeakMap<T, T>();
+/**
+ * A `t` that asks for a key's version with `suffix` first (`ring.2.dist`, `person.hf-maren.lore.3.bru`)
+ * and says the key itself when there's none. One for each `t` wrapped, so `simLine`'s cache keeps working.
+ */
+function versioned(suffix: 'dist' | 'bru'): (t: T) => T {
+  const made = new WeakMap<T, T>();
+  return t => {
+    let v = made.get(t);
+    if (!v) {
+      v = (key, vars) => (isKey(`${key}.${suffix}`) ? t(`${key}.${suffix}` as Key, vars) : t(key, vars));
+      made.set(t, v);
+    }
+    return v;
+  };
+}
+const distT = versioned('dist');
+const bruT = versioned('bru');
 
 /**
  * The `t` a run's page draws with: with `distance-not-rings` on, any key that has a `.dist` version
  * (i18n/en/distance.ts: the same string with its rings said as distances, the same `{vars}`) is said
- * that way; with it off, `t` itself, so nothing changes.
+ * that way; with it off, `t` itself, so nothing changes. With `brumon-road` on (#2066), the same for
+ * a key's `.bru` version (i18n/en/brumon.ts: the line as Brúmon's road says it). No key has both.
  */
 export function distanceT(s: Pick<Region1State, 'config'>, t: T): T {
-  if (!distanceOn(s)) return t;
-  let d = DIST_T.get(t);
-  if (!d) {
-    d = (key, vars) => (isKey(`${key}.dist`) ? t(`${key}.dist` as Key, vars) : t(key, vars));
-    DIST_T.set(t, d);
-  }
-  return d;
+  const d = distanceOn(s) ? distT(t) : t;
+  return brumonOn(s.config.world.features) ? bruT(d) : d;
 }
 
 // ── Names by id ─────────────────────────────────────────────────────────────
@@ -189,9 +201,9 @@ const techOf = (v: string): string | undefined =>
 /** A skill by its English name, mid-sentence ("foraging", "first aid"). */
 const skillOf = (v: string): Key | undefined =>
   (Object.keys(en) as Key[]).find(k => k.startsWith('skill.') && en[k].toLowerCase() === v.toLowerCase());
-/** A topic by how it reads mid-sentence in English ("iron", "the Compact", "Kestrel Gate"). */
+/** A topic by how it reads mid-sentence in English ("iron", "the Compact", "Kestrel Gate"), on Brúmon's road too ("Hallmachi"). */
 const aboutOf = (v: string): string | undefined => {
-  for (const kind of TOPIC_KINDS) for (const [id, d] of Object.entries(TOPICS[kind])) if (d.inline === v) return `${kind}:${id}`;
+  for (const kind of TOPIC_KINDS) for (const [id, d] of Object.entries(TOPICS[kind])) if (d.inline === v || retell(d.inline) === v) return `${kind}:${id}`;
   return undefined;
 };
 /** A list of names as the sim joins them ("Orrin, Tobin and Maren"), joined again in the viewer's language. */

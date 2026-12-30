@@ -222,7 +222,7 @@ export const tabsSv: Record<TabsKey, string> = {
   'progress.tooCold': 'Skyddet är för kallt för en klar midvinternatt, även med elden tänd. Väggar, bäddar eller vinterkläder.',
   'progress.enough': 'Tillräckligt upplagt för att nå tövädret, om inget går fel.',
   'progress.run': 'VÄKTARE {n}',
-  'progress.kind.arrived': 'Nådde Mistheim',
+  'progress.kind.arrived': 'Kom fram till staden',
   'progress.kind.survived': 'Överlevde vintern',
   'progress.kind.thrive': 'Klarade sig gott — karavanen',
   'progress.kind.ragged': 'Sliten — karavanen',

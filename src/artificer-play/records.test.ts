@@ -92,7 +92,7 @@ describe('Run records (#1558)', () => {
     expect(percentBeaten(day30, [])).toBeNull();
     expect(outcomeLine(day11)).toBe('died on day 11');
     expect(outcomeLine(hale)).toBe('survived the winter (hale)');
-    expect(outcomeLine(arrived)).toBe('reached Mistheim');
+    expect(outcomeLine(arrived)).toBe('reached the city');
     expect(groupOf(run({ playerKind: 'person', model: 'x' }))).toBe('People');
     expect(groupOf(run({ model: null }))).toBe('AI (model not given)');
   });

@@ -28,7 +28,8 @@ const root = join(__dirname, '..', '..');
 const EVERYONE: readonly Person[] = [...Object.values(VILLAGES).flatMap(v => v.people), ...TRAVELLERS];
 // #1580's rules as they shipped: with `rumour-drift` on too (#1589, rumour-drift.test.ts) the
 // rumours bend by who tells them, and these pins would move.
-const ON = { ...ruleFeatures(), 'rumour-drift': false };
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON = { ...ruleFeatures(), 'brumon-road': false, 'rumour-drift': false };
 const OFF = { ...ON, 'rumours-and-lies': false };
 const FACTS_ON = factsFor(ON);
 const LIES_ON = liesFor(ON);

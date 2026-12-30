@@ -122,7 +122,7 @@ export function achievementsOf(run: Comparable, others: readonly Comparable[]): 
   const arrived = rest.filter(o => tierOf(o) === 3).length;
   const rarity = rest.length ? ` ${Math.round((100 * arrived) / rest.length)}% of ${plural(rest.length, 'run')} do.` : '';
   const there = tierOf(run) === 3;
-  const mistheim: Standing = { status: there ? 'earned' : 'missed', detail: `${there ? 'Made it to Mistheim.' : 'Didn\'t reach Mistheim.'}${rarity}` };
+  const mistheim: Standing = { status: there ? 'earned' : 'missed', detail: `${there ? 'Made it to the city.' : 'Didn\'t reach the city.'}${rarity}` };
 
   const standings: Record<string, Standing> = {
     'outlasted-median-ai': medianAi, 'top-tenth': top, 'full-larder': larder, 'ready-early': ready, 'quick-study': skills, 'reached-mistheim': mistheim,
@@ -137,7 +137,7 @@ const KINDS: readonly Pick<Achievement, 'id' | 'name' | 'rule'>[] = [
   { id: 'full-larder', name: 'Top 10% larder at midwinter', rule: 'Have more rations laid by at midwinter than 90% of the runs that got that far.' },
   { id: 'ready-early', name: 'Ready early', rule: 'Be winter-ready sooner than 75% of runs.' },
   { id: 'quick-study', name: 'Quick study', rule: 'Learn more skill levels than 75% of runs.' },
-  { id: 'reached-mistheim', name: 'Reached Mistheim', rule: 'Ride the caravan all the way to Mistheim.' },
+  { id: 'reached-mistheim', name: 'Reached the city', rule: 'Ride the caravan all the way to the city at the end of the road.' },
 ];
 
 /** What an unranked run shows: every achievement, none of them for this world. */

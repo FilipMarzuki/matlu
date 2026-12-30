@@ -28,7 +28,8 @@ import { createVitals } from './vitality';
 import { createRoad, endRoadDay, runRoadAction, villageOf, type RoadState } from './road';
 import { TIE_FACTS } from './ties';
 
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 const OFF = { ...ON, 'caught-lies': false };
 const BEFORE: Record<string, boolean> = Object.fromEntries(Object.entries(ON).filter(([k]) => k !== 'caught-lies'));
 const LIES = liesFor(ON);

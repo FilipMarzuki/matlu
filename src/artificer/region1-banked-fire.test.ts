@@ -161,13 +161,13 @@ describe('A banked fire guards the meat at camp while you are away (#1865)', () 
       expect(seedOf(JSON.stringify(s.log))).toBe(2303865145);
     }
     // Absent, the whole state is main's too. With the lid, the walled larder, the hex world, the
-    // exploring action that grows and looking around by sightlines (#1857, #1858, #1899, #2018, #2029)
+    // exploring action that grows and looking around by sightlines and Brúmon's road (#1857, #1858, #1899, #2018, #2029, #2066)
     // stripped out below, it is the very state #1865 pinned; at their defaults the only difference is
     // those keys in the run's features record, so the play is the same.
-    expect(seedOf(JSON.stringify(play('absent')))).toBe(1517032666);
+    expect(seedOf(JSON.stringify(play('absent')))).toBe(2084202664);
     const strip = (x: Region1State): Region1State => {
       const features = { ...x.config.world.features };
-      delete features['cold-pit-lid']; delete features['walled-larder']; delete features['hex-world']; delete features['explore-grows']; delete features['look-around-sightlines'];
+      delete features['cold-pit-lid']; delete features['walled-larder']; delete features['brumon-road']; delete features['hex-world']; delete features['explore-grows']; delete features['look-around-sightlines'];
       return { ...x, config: { ...x.config, world: { ...x.config.world, features } } };
     };
     expect(seedOf(JSON.stringify(strip(play('absent'))))).toBe(2518478687);

@@ -24,7 +24,7 @@ const SURFACE: Record<StoredRun['surface'], string> = { api: 'API', mcp: 'MCP', 
 const TIERS = [
   { tier: 1, label: 'Died before the thaw' },
   { tier: 2, label: 'Lived to the thaw' },
-  { tier: 3, label: 'Reached Mistheim' },
+  { tier: 3, label: 'Reached the city' },
 ] as const;
 /** Past this many AI models, the rest share one row: more bars than this stop being readable. */
 const MAX_MODEL_ROWS = 7;

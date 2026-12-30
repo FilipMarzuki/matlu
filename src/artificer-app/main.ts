@@ -16,6 +16,7 @@ import './style.css';
 // After style.css, so its overrides win the ties (#1923): readable type, the labels in the body font.
 import './readable-type.css';
 import { mapMode } from '../artificer/descriptive-map';
+import { brumonWordsFor } from '../artificer/brumon-words';
 import { repack, CRAFT_WORLD, PLANNING_UNLOCKED, ACTIONS, DAY_HOURS, queueHours, winterReady, type TripLoad, parseItem, type ActionId, type QueueId, type SiteId, type EatingPlan, type Region1State } from '../artificer/region1';
 import { type Ring } from '../artificer/exploration';
 import { type GearItem, type Haul } from '../artificer/load';
@@ -2951,7 +2952,7 @@ root.addEventListener('click', e => {
     const next = roadChoose(state, d.choose);
     if (t && opt && next.road && !next.road.pending) {
       const fresh = next.road.log.slice(state.road.log.length).map(l => l.text);
-      encounterAfter = { kind: t.kind, scene: t.text, choice: opt.label, text: fresh.map(l => l.startsWith(`${opt.label}: `) ? l.slice(opt.label.length + 2) : l), died: !!next.road.outcome };
+      encounterAfter = { kind: t.kind, scene: brumonWordsFor(state.road.features, t.text), choice: opt.label, text: fresh.map(l => l.startsWith(`${opt.label}: `) ? l.slice(opt.label.length + 2) : l), died: !!next.road.outcome };
     }
     play(next, { choose: d.choose });
   }
@@ -2962,7 +2963,7 @@ root.addEventListener('click', e => {
     if (t && opt && !next.sim.pending) {
       const fresh = next.sim.log.slice(state.sim.log.length).map(l => l.text);
       encounterAfter = {
-        kind: t.kind, scene: stepOf(t, p!.step).text, choice: opt.label, text: fresh.map(l => l.startsWith(`${opt.label}: `) ? l.slice(opt.label.length + 2) : l), died: !!next.sim.outcome,
+        kind: t.kind, scene: brumonWordsFor(state.sim.config.world.features, stepOf(t, p!.step).text), choice: opt.label, text: fresh.map(l => l.startsWith(`${opt.label}: `) ? l.slice(opt.label.length + 2) : l), died: !!next.sim.outcome,
         // When your read was badly wrong, the outcome shows the truth (#1364).
         truth: p ? truthLine(p.perceived ?? t.threat, t.threat, t.kind) : null,
       };

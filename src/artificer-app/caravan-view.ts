@@ -12,7 +12,8 @@
  */
 
 import { meetingOptions, meetingStep, type Meeting, type MeetingOption } from '../artificer/caravan-meeting';
-import { TRAVELLERS } from '../artificer/villages';
+import { TRAVELLERS, asPlayed } from '../artificer/villages';
+import { brumonWordsFor } from '../artificer/brumon-words';
 import type { Region1State } from '../artificer/region1';
 import { makeT, type Key, type T } from '../artificer/i18n';
 import { badge } from './road-view';
@@ -35,17 +36,20 @@ const person = (id: string | null) => (id ? TRAVELLERS.find(x => x.id === id) : 
 export function meetingModal(s: Region1State, m: Meeting | undefined, t: T = EN): string {
   if (!m) return '';
   const step = meetingStep(m);
+  // Who they are, and the words they say, as this run plays them (#2066): the meeting keeps its lines as written.
+  const features = s.config.world.features;
   const speaker = person(step.speaker);
+  const said = (text: string): string => simLine(brumonWordsFor(features, text), t);
   // The conversation so far, newest last: who said what, and what you answered.
   const lines = m.lines.slice(-6).map(l => {
     const who = person(l.speaker);
     return who
-      ? `<p class="meet-line"><b>${esc(who.name)}</b> ${esc(simLine(l.text, t))}</p>`
-      : `<p class="meet-line you"><b>${esc(t('meetui.you'))}</b> ${esc(simLine(l.text, t))}</p>`;
+      ? `<p class="meet-line"><b>${esc(who.name)}</b> ${esc(said(l.text))}</p>`
+      : `<p class="meet-line you"><b>${esc(t('meetui.you'))}</b> ${esc(said(l.text))}</p>`;
   }).join('');
   const head = `<div class="meet-head">${speaker ? badge(speaker, 48) : ''}<div><p class="enc-kind">${esc(t('meetui.head', { n: s.day }))}</p>
-    <p class="meet-who"><b>${esc(speaker?.name ?? t('meetui.caravan'))}</b>${speaker ? ` · ${esc(roleName(speaker.role, t))} · ${esc(peopleName(speaker.people, t))}` : ''}</p></div></div>`;
-  const refused = m.last && !m.last.success && m.last.text.startsWith('Not possible') ? `<p class="enc-wait">${esc(simLine(m.last.label, t))}: ${esc(simLine(m.last.text, t))}</p>` : '';
+    <p class="meet-who"><b>${esc(speaker?.name ?? t('meetui.caravan'))}</b>${speaker ? ` · ${esc(roleName(speaker.role, t))} · ${esc(peopleName(asPlayed(speaker, features).people, t))}` : ''}</p></div></div>`;
+  const refused = m.last && !m.last.success && m.last.text.startsWith('Not possible') ? `<p class="enc-wait">${esc(simLine(m.last.label, t))}: ${esc(said(m.last.text))}</p>` : '';
   const label = (o: MeetingOption): string => (isKey(`meet.opt.${o.id}`) ? t(`meet.opt.${o.id}` as Key) : o.label);
   const body = m.ended
     ? `<div class="runbar">${m.ended === 'board'

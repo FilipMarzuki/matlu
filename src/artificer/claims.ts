@@ -54,6 +54,7 @@ import { featureOn, ruleFeatures, type FeatureSwitches } from './features';
 import { ROAD_ORGS } from './orgs';
 import { tieEntries } from './ties';
 import { generator, seedOf, shuffled } from './rng';
+import { BRUMON_ROAD, brumonOn, brumonWordsFor, retell } from './brumon-words';
 import { VILLAGES, TRAVELLERS, asPlayed, type Person } from './villages';
 import { REACH_CULTURES } from './world/peoples';
 import claimsFile from './content/claims.json';
@@ -420,8 +421,11 @@ export function leakProblem(r: RumourEntry): string | null {
 function swapsFor(trueWho: string, current: string, tellers: readonly string[], features: FeatureSwitches | undefined): string[] {
   const truly = PEOPLE[trueWho];
   if (!truly) return [];
-  const people = asPlayed(truly, features).people;
-  return EVERYONE.filter(p => p.id !== current && !tellers.includes(p.id) && asPlayed(p, features).people === people).map(p => p.id);
+  // As the road was written, whatever `brumon-road` says (#2066): that switch changes who people
+  // are, never how the dice fall, so a name drifts to the same few names on either road.
+  const written = { ...features, [BRUMON_ROAD]: false };
+  const people = asPlayed(truly, written).people;
+  return EVERYONE.filter(p => p.id !== current && !tellers.includes(p.id) && asPlayed(p, written).people === people).map(p => p.id);
 }
 
 /**
@@ -631,7 +635,7 @@ export function factsOfRumours(rumours: readonly RumourEntry[], features: Featur
       const fact: Fact = {
         id: i < r.path.length ? `rumour:${r.id}:${h.hop}` : `rumour:${r.id}:${h.hop}:${h.holder}`,
         about: r.about,
-        text: h.text,
+        text: brumonWordsFor(features, h.text),
         scope: { kind: 'person' as const, id: h.holder },
         sensitivity: h.sensitivity,
         truth: h.truth,
@@ -652,7 +656,7 @@ const RUMOUR_SETS = new Map<string, readonly Fact[]>();
  * someone is, so who a name can swap to) and `reach-and-secrets` (who else knows them, #1661).
  */
 export const rumourSetKey = (features: FeatureSwitches | undefined): string =>
-  (featureOn(features, 'rumour-drift') ? `${featureOn(features, 'humans-on-the-road') ? 'bent+humans' : 'bent'}${featureOn(features, REACH_FEATURE) ? '+reach' : ''}` : 'first');
+  (featureOn(features, 'rumour-drift') ? `${featureOn(features, 'humans-on-the-road') ? 'bent+humans' : 'bent'}${featureOn(features, REACH_FEATURE) ? '+reach' : ''}` : 'first') + (brumonOn(features) ? '+brumon' : '');
 
 /** The rumours' facts a run plays with, by its saved switches: each combination built once and kept, so a run's facts are always the same array. */
 export function rumourFactsFor(features: FeatureSwitches | undefined): readonly Fact[] {
@@ -665,8 +669,8 @@ export function rumourFactsFor(features: FeatureSwitches | undefined): readonly 
 /** The rumours' facts as #1580 shipped them: every run from before `rumour-drift` hears these. */
 export const RUMOUR_FACTS: readonly Fact[] = rumourFactsFor({ 'rumour-drift': false, 'humans-on-the-road': false });
 
-/** The rumours' facts a new game plays with, by every rule switch's default. */
-export const DEFAULT_RUMOUR_FACTS: readonly Fact[] = rumourFactsFor(ruleFeatures());
+/** The rumours' facts a new game plays with, by every rule switch's default, in the words they were written in (`brumon-road` off: the catalog reads these). */
+export const DEFAULT_RUMOUR_FACTS: readonly Fact[] = rumourFactsFor({ ...ruleFeatures(), [BRUMON_ROAD]: false });
 
 /** The hop a fact is, if it's a rumour's (one of the facts `rumourFactsFor` built). */
 export const rumourHopOf = (fact: Fact): { rumour: RumourEntry; hop: RumourHop } | undefined => HOPS.get(fact);
@@ -742,6 +746,24 @@ export function pooledLiars(seed: number): string[] {
  * with the switch off, the written lies alone: the very same object, as before.
  */
 export function liesFor(features: FeatureSwitches | undefined, seed?: number): Readonly<Record<string, readonly Lie[]>> {
+  const lies = writtenLies(features, seed);
+  return brumonOn(features) ? retoldLies(lies) : lies;
+}
+
+type LiesByPerson = Readonly<Record<string, readonly Lie[]>>;
+/** The lies as Brúmon's road tells them (#2066), one set for each set as written, so a run's lies stay the same object. */
+const RETOLD_LIES = new WeakMap<LiesByPerson, LiesByPerson>();
+function retoldLies(lies: LiesByPerson): LiesByPerson {
+  let told = RETOLD_LIES.get(lies);
+  if (!told) {
+    told = Object.fromEntries(Object.entries(lies).map(([pid, ls]) => [pid, ls.map(l => ({ ...l, text: retell(l.text) }))]));
+    RETOLD_LIES.set(lies, told);
+  }
+  return told;
+}
+
+/** `liesFor`, in the words they were written in. */
+function writtenLies(features: FeatureSwitches | undefined, seed?: number): LiesByPerson {
   if (!featureOn(features, 'rumours-and-lies')) return NO_LIES;
   if (seed === undefined || !featureOn(features, RUN_RUMOURS)) return ROAD_LIES;
   let lies = RUN_LIES.get(seed);
