@@ -397,6 +397,15 @@ export const FEATURES: readonly FeatureDef[] = [
     note: 'Once camp\'s shelter has walls (timber or stone-banked), raw meat kept loose in it is safe from foxes, ravens, wolves and bears, day and night, whether you are there or not. A roof alone doesn\'t count. Only mice get in: wild mice are shy of people, so none come for the first four days at a site; then, more often the longer camp stands there, they nibble 5–10% of the loose meat on some nights. Moving camp starts the count again. Hung meat and smoked or dried rations are safe from them; the lidded cold pit mostly.',
   },
   {
+    // A rules feature (#2066, #2067): who the road's people are and the words they say
+    // (brumon-words.ts, villages.ts `asPlayed`), kept in the journal as they were said, so a run from
+    // before it (absent: false) keeps its people and its city on replay. No dice, trust or prices move;
+    // what a village remembers of its past does, since a clan's elders live shorter lives than an elf's.
+    // Retires `humans-on-the-road` when it graduates: Maren is a wolf here, not a human.
+    id: 'brumon-road', name: 'The road through Brúmon', stage: 'experimental', kind: 'rules', default: true, absent: false, issue: 2066,
+    note: 'The villages and the caravan are people of Brúmon\'s clans, wolves and foxes and boars, and the road ends at Hallmachi, the town by the Imperial Court.',
+  },
+  {
     // A rules feature, step 6 of the hex world (#1873, plan: docs/spikes/artificer-hex-world.md §4):
     // it changes where the sim's walking window sits (world/hex-window.ts `landOfRun`: a 72×56
     // window of world cells instead of the 48×32 Reach), so a run from before it (absent: false)

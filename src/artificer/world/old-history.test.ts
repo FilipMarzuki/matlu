@@ -42,7 +42,8 @@ import {
 import { VILLAGES, type People } from '../villages';
 
 const root = join(__dirname, '..', '..', '..');
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 const OFF = { ...ON, 'old-history-drift': false };
 const SEEDS = [1, 2, 3, 7, 11, 42];
 

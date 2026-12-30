@@ -22,7 +22,8 @@
 
 import peoplesFile from './content/peoples-lore.json';
 import culturesFile from './content/cultures-lore.json';
-import type { People } from './villages';
+import clansFile from './content/brumon-clans.json';
+import type { Clan, People } from './villages';
 import { SENSITIVITY_TRUST, type Sensitivity, type Truth } from './knowledge';
 
 export type { Sensitivity, Truth };
@@ -94,9 +95,9 @@ export interface GroupLore {
  * Riksfolk and the Strandfolk (owner, 2026-10-11, #1623: the Markfolk are the orcs, humans are their
  * own Peoples), and the Wildkin, the 16th (owner, 2026-10-11, #1606), whom nobody on the road is yet.
  */
-export type LorePeople = People | 'Wildkin' | 'Riksfolk' | 'Strandfolk';
+export type LorePeople = Exclude<People, Clan> | 'Wildkin' | 'Riksfolk' | 'Strandfolk';
 
-export interface PeopleLore extends GroupLore { id: LorePeople }
+export interface PeopleLore extends GroupLore { id: LorePeople | Clan }
 
 export interface CultureLore extends GroupLore {
   /** How openly its people voice an opinion to an outsider. */
@@ -114,10 +115,18 @@ export const PEOPLES: readonly LorePeople[] = ['Bergfolk', 'Lövfolk', 'Markfolk
 const PEOPLE_LORE: readonly PeopleLore[] = peoplesFile.peoples as unknown as readonly PeopleLore[];
 const CULTURE_LORE: readonly CultureLore[] = culturesFile.cultures as unknown as readonly CultureLore[];
 
+/**
+ * The clans of Brúmon on the road (#2066). Not among the Mistheim Peoples (`PEOPLES`,
+ * `allPeopleLore`): their lore is Brúmon's (docs/brumon-lore.md), and a clan holds views of a few
+ * clans, not of every People. Someone of a clan answers from it as anyone does from their People's.
+ */
+const CLAN_LORE: readonly PeopleLore[] = clansFile.peoples as unknown as readonly PeopleLore[];
+
+export const allClanLore = (): readonly PeopleLore[] => CLAN_LORE;
 export const allPeopleLore = (): readonly PeopleLore[] => PEOPLE_LORE;
 export const allCultureLore = (): readonly CultureLore[] => CULTURE_LORE;
-/** What's written for a People, by its TitleCase id ("Bergfolk"). */
-export const peopleLore = (id: string): PeopleLore | undefined => PEOPLE_LORE.find(p => p.id === id);
+/** What's written for a People or a clan, by its TitleCase id ("Bergfolk", "Ukami"). */
+export const peopleLore = (id: string): PeopleLore | undefined => PEOPLE_LORE.find(p => p.id === id) ?? CLAN_LORE.find(p => p.id === id);
 /** What's written for a culture, by its cultures.json id ("ridgefolk"). */
 export const cultureLore = (id: string): CultureLore | undefined => CULTURE_LORE.find(c => c.id === id);
 
@@ -353,7 +362,7 @@ export const UMBRELLAS: readonly { names: readonly string[]; scopes: readonly Lo
  * "Viddfolk". A name stands for one group, or for several (an umbrella).
  */
 const NAMERS: readonly { scopes: readonly LoreScope[]; re: RegExp }[] = [
-  ...PEOPLE_LORE.map(g => ({ scopes: [{ kind: 'people' as const, id: g.id }], names: g.names })),
+  ...[...PEOPLE_LORE, ...CLAN_LORE].map(g => ({ scopes: [{ kind: 'people' as const, id: g.id }], names: g.names })),
   ...CULTURE_LORE.map(g => ({ scopes: [{ kind: 'culture' as const, id: g.id }], names: g.names })),
   ...UMBRELLAS,
 ].map(({ scopes, names }) => ({

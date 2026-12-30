@@ -162,7 +162,7 @@ const api = `${import.meta.env.PUBLIC_ARTIFICER_URL ?? 'https://artificer.corewa
       };
     }).sort((a, b) => b.thawShare - a.thawShare || b.endDay - a.endDay);
     $('progress').replaceChildren(table(
-      ['Model', 'Runs', 'Lived to the thaw', 'Reached Mistheim', 'Median end day', 'Median ready day', 'Median larder at midwinter', 'Median milestones', 'Median skills', 'Cost per run', 'Cost per thaw'],
+      ['Model', 'Runs', 'Lived to the thaw', 'Reached the city', 'Median end day', 'Median ready day', 'Median larder at midwinter', 'Median milestones', 'Median skills', 'Cost per run', 'Cost per thaw'],
       rows.map(r => r.cells), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     ));
   }

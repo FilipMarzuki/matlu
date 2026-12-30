@@ -69,6 +69,7 @@ import { featureOn, featuresOf, type FeatureSwitches } from './features';
 import { KIND_TOPICS, PAST, eventNoun, memorabilityOf, pastSlug } from './past-topics';
 import { seedOf } from './rng';
 import { topicDef } from './topics';
+import { brumonWordsFor } from './brumon-words';
 import { TRAVELLERS, VILLAGES, asPlayed } from './villages';
 import { roadAnchorsOfHistory, type ReachHistory } from './world/history-format';
 import { roadAnchorsOf } from './world/hex-window';
@@ -227,6 +228,8 @@ export function historyFacts(history: ReachHistory, features: FeatureSwitches | 
       const line = base ? lineOf(base, p, country) : undefined;
       const fact: Fact = {
         ...f,
+        // Brúmon's names in it with `brumon-road` on (#2066).
+        text: brumonWordsFor(features, f.text),
         id: ofCountry ? `${f.id}@${v.village}` : f.id,
         about: [...f.about, ...pastTopics(f, v.village, p, country, base)],
         ...(ofCountry ? { scope: { kind: 'region' as const, id: ROAD_REGION } } : {}),
@@ -246,7 +249,7 @@ export function historyFacts(history: ReachHistory, features: FeatureSwitches | 
     // (`place:saltmere`, `person:sm-hedda`), and a party's own telling is a person-scope fact,
     // which would answer before what they say of their village or of themself today: kept to the
     // history's own topic, they add answers and change none.
-    const local = v.local.facts.map(f => ({ ...f, about: [`${PAST}here`], ...(retold ? { memorable: localMemorability(f.text, history.year) } : {}) }));
+    const local = v.local.facts.map(f => ({ ...f, text: brumonWordsFor(features, f.text), about: [`${PAST}here`], ...(retold ? { memorable: localMemorability(f.text, history.year) } : {}) }));
     return [...told, ...local];
   });
   return retold ? [...villages, ...caravanFacts(history, memory.villages, features)] : villages;
@@ -277,6 +280,7 @@ function caravanFacts(history: ReachHistory, villages: readonly { village: strin
         const line = lineOf(f.id, p, country);
         const fact: Fact = {
           ...f,
+          text: brumonWordsFor(features, f.text),
           id: `${f.id}@caravan`,
           about: [...f.about, ...pastTopics(f, v.village, p, country, f.id)],
           scope: { kind: 'region', id: ROAD_REGION },

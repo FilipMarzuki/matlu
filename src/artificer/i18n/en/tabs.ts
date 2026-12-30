@@ -194,7 +194,7 @@ export const tabs = {
   'progress.tooCold': 'The shelter is too cold for a clear midwinter night, even with the fire in. Walls, bedding or cold gear.',
   'progress.enough': 'Enough laid by to reach the thaw, if nothing goes wrong.',
   'progress.run': 'WARDEN {n}',
-  'progress.kind.arrived': 'Reached Mistheim',
+  'progress.kind.arrived': 'Reached the city',
   'progress.kind.survived': 'Survived the winter',
   'progress.kind.thrive': 'Thrived — caravan',
   'progress.kind.ragged': 'Ragged — caravan',

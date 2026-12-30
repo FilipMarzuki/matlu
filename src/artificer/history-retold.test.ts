@@ -40,7 +40,8 @@ import type { ReachHistory } from './world/history-format';
 
 const WARDEN = 'w-hist-1';
 const PLAGUE_WARDEN = 'w-hist-341';
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 /** #1656 as it shipped, for the contrast: what a run saved before this switch keeps. */
 const BEFORE = { ...ON, 'history-retold': false };
 

@@ -7,12 +7,12 @@
  *
  * Only what can be said: a person answers from their own People's and culture's lore alone
  * (knowledge-questions.ts `loreClaims`), so the claims here are those of the Peoples and cultures of
- * the road's people, as any run plays them (villages.ts, with `humans-on-the-road`'s Peoples too).
+ * the road's people, as any run plays them (villages.ts, with `humans-on-the-road`'s Peoples and `brumon-road`'s clans too).
  * Keyed by the claim's own id (`lore.people:Bergfolk/view:Goblins/0`), never by its English; the page
  * finds a claim by its English when an answer hands it over as words (artificer-app/lore-words.ts).
  */
 
-import { HUMANS_ON_THE_ROAD, TRAVELLERS, VILLAGES } from '../../villages';
+import { BRUMON_CAST, HUMANS_ON_THE_ROAD, TRAVELLERS, VILLAGES } from '../../villages';
 import { scopedClaims } from '../../culture-lore';
 import { LORE_ABOUT } from '../../knowledge-questions';
 import { pastAbout } from '../../past-topics';
@@ -20,8 +20,8 @@ import { pastAbout } from '../../past-topics';
 export type LoreKey = `lore.${string}`;
 
 const ROAD = [...Object.values(VILLAGES).flatMap(v => v.people), ...TRAVELLERS];
-/** The Peoples the road's people belong to, in any run. */
-export const ROAD_PEOPLES: readonly string[] = [...new Set([...ROAD.map(p => p.people), ...Object.values(HUMANS_ON_THE_ROAD)])];
+/** The Peoples and clans the road's people belong to, in any run. */
+export const ROAD_PEOPLES: readonly string[] = [...new Set([...ROAD.map(p => p.people), ...Object.values(HUMANS_ON_THE_ROAD), ...Object.values(BRUMON_CAST)])];
 /** The cultures the road's people belong to. */
 export const ROAD_CULTURES: readonly string[] = [...new Set(ROAD.map(p => p.culture))];
 

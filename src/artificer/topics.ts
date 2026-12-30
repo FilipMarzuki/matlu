@@ -14,6 +14,7 @@
  */
 
 import { VILLAGES, TRAVELLERS, asPlayed, type Person } from './villages';
+import { brumonWordsFor } from './brumon-words';
 import { featureOn, type FeatureSwitches } from './features';
 import { QUESTS } from './quests';
 
@@ -41,6 +42,8 @@ const HOME: Readonly<Record<string, string>> = Object.fromEntries(Object.values(
 
 /** The Peoples someone on the road can be (villages.ts `People`), as groups: the 15, then the two human Peoples (#1631). */
 const PEOPLES = ['Bergfolk', 'Lövfolk', 'Markfolk', 'Viddfolk', 'Steinfolk', 'Pandor', 'Deepwalkers', 'Merfolk', 'Goblins', 'Fae', 'Giants', 'Dragons', 'Everstill', 'Constructs', 'Remnants', 'Riksfolk', 'Strandfolk'] as const;
+/** Brúmon's clans on the road (#2066), as groups too. */
+const CLANS = ['Ukami', 'Tangrim', 'Refune', 'Galtsu', 'Skelumi', 'Rakoi', 'Bjuma', 'Tobra', 'Kravn'] as const;
 
 /**
  * Topics that only exist in a run with a rule switch on, by key. The human Peoples came with
@@ -48,7 +51,11 @@ const PEOPLES = ['Bergfolk', 'Lövfolk', 'Markfolk', 'Viddfolk', 'Steinfolk', 'P
  * everything"), so without the switch, hearing those lines would open topics that a run from
  * before it never had, and its replay would differ.
  */
-const SWITCHED: Readonly<Record<string, string>> = { 'group:Riksfolk': 'humans-on-the-road', 'group:Strandfolk': 'humans-on-the-road' };
+const SWITCHED: Readonly<Record<string, string>> = {
+  'group:Riksfolk': 'humans-on-the-road', 'group:Strandfolk': 'humans-on-the-road',
+  // The clans came with Brúmon's road (#2066): no run without it has met one.
+  ...Object.fromEntries(CLANS.map(c => [`group:${c}`, 'brumon-road'])),
+};
 /** Whether a topic exists in a run with these switches. */
 const inRun = (key: string, features: FeatureSwitches | undefined): boolean => !SWITCHED[key] || featureOn(features, SWITCHED[key]);
 
@@ -67,7 +74,9 @@ export const TOPICS: Readonly<Record<TopicKind, Readonly<Record<string, TopicDef
   },
   place: {
     ...Object.fromEntries(Object.values(VILLAGES).map(v => [v.id, def(v.name, word(v.name, ''))])),
-    mistheim: def('Mistheim', word('Mistheim', '')),
+    // The city at the road's end, and the two groups below, by both their names: Brúmon's road calls
+    // them Hallmachi, the Court Heralds and Eldyama (#2066, #2067), under the same keys.
+    mistheim: def('Mistheim', word('Mistheim|Hallmachi', '')),
     reach: def('The Reach', word('the Reach', ''), 'the Reach'),
     // The road the villages share (#1610): the region `north-road` (facts.ts ROAD_REGION). Named
     // only as "the north road" or "the caravan road", words no line before the scope facts uses,
@@ -76,9 +85,9 @@ export const TOPICS: Readonly<Record<TopicKind, Readonly<Record<string, TopicDef
   },
   group: {
     compact: def('The Compact', word('Compact', ''), 'the Compact'),
-    'vidde-accords': def('The Vidde Accords', word('Vidde Accords', ''), 'the Vidde Accords'),
-    dyprike: def('The Dyprike', word('Dyprike', ''), 'the Dyprike'),
-    ...Object.fromEntries(PEOPLES.map(p => [p, def(p, word(p, ''))])),
+    'vidde-accords': def('The Vidde Accords', word('Vidde Accords|Court Heralds?', ''), 'the Vidde Accords'),
+    dyprike: def('The Dyprike', word('Dyprike|Eldyama', ''), 'the Dyprike'),
+    ...Object.fromEntries([...PEOPLES, ...CLANS].map(p => [p, def(p, word(p, ''))])),
   },
   person: Object.fromEntries(EVERYONE.map(p => [p.id, def(p.name, nameCount[p.name] === 1 ? word(p.name, '') : null)])),
   quest: Object.fromEntries(QUESTS.map(q => [q.id, def(q.title, null)])),
@@ -105,8 +114,10 @@ const isKey = (key: string): boolean => {
 /** Every topic named in a line of talk, as keys: those that exist in a run with `features` (`SWITCHED`). */
 export function mentionsIn(text: string, features?: FeatureSwitches): string[] {
   const found: string[] = [];
+  // What was heard is the line as this run says it (#2066), so it opens what the words name.
+  const said = brumonWordsFor(features, text);
   for (const kind of TOPIC_KINDS) {
-    for (const [id, d] of Object.entries(TOPICS[kind])) if (d.named?.test(text) && inRun(`${kind}:${id}`, features)) found.push(`${kind}:${id}`);
+    for (const [id, d] of Object.entries(TOPICS[kind])) if (d.named?.test(said) && inRun(`${kind}:${id}`, features)) found.push(`${kind}:${id}`);
   }
   return found;
 }

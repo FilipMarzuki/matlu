@@ -74,6 +74,7 @@ The Artificer is the master for materials and concepts (CLAUDE.md, #1531), and o
 | --- | --- | --- | --- |
 | `src/artificer/content/concepts.json` | The 34 concepts, their requirements and unlocks | **Master** (#1531) | Repo file / PR; `content-ownership.test.ts` checks the sim reads it |
 | `src/artificer/content/peoples-lore.json` | What each of the 18 Peoples values, shames, does and believes about the others | **Derived master** for the Artificer's claims, from `WORLD.md` / `AXES.md` | Repo file / PR |
+| `src/artificer/content/brumon-road.json`, `src/artificer/content/brumon-clans.json` | The caravan road's lines and the clans' ways as Brúmon has them (#2066) | **Master** for the lines. **Derived** for the lore, from Brúmon (`docs/brumon-lore.md`); `invented: true` marks what was written to fit | Repo file / PR. Public repo: only lore that is public or cleared by the owner |
 | `src/artificer/content/cultures-lore.json` | The same for the 12 road cultures; ids and names are `cultures.json`'s | **Derived master** | Repo file / PR |
 | `src/artificer/content/scope-facts.json` | Facts everyone in a village, road, trade or skill knows | **Master** (Artificer) | Repo file / PR |
 | `src/artificer/content/organisations.json` | Organisations on the road and what members know (placeholders for owner review) | **Master** (Artificer) | Repo file / PR |

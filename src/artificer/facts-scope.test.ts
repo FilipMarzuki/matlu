@@ -38,7 +38,8 @@ const VILLAGERS: readonly Person[] = Object.values(VILLAGES).flatMap(v => v.peop
 const EVERYONE: readonly Person[] = [...VILLAGERS, ...TRAVELLERS];
 const homeOf = (p: Person): string | undefined => Object.values(VILLAGES).find(v => v.people.includes(p))?.id;
 const ENTRIES = scopeFactEntries();
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 
 /** Every topic any scope fact answers. */
 const TOPICS_OF_SCOPE = [...new Set(SCOPE_FACTS.flatMap(f => f.about))];

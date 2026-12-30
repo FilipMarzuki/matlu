@@ -27,6 +27,7 @@ import { answer, gateOf, SENSITIVITY_TRUST, type Fact, type Keeping, type Knower
 import { ORG_FACTS, ROAD_ORGS, ranksOf } from './orgs';
 import { HELP_FEATURE, HELP_TIE_FACTS, TIE_FACTS } from './ties';
 import { DEFAULT_RUMOUR_FACTS, rumourFactsFor, rumourSetKey } from './claims';
+import { BRUMON_ROAD, brumonOn, retell } from './brumon-words';
 import { featureOn, ruleFeatures, type FeatureSwitches } from './features';
 import { SKILLS, type SkillId } from './skills';
 import { VILLAGES, TRAVELLERS, type Person } from './villages';
@@ -181,7 +182,9 @@ const SWITCHED_FACTS: readonly { feature: string; needs?: string; facts: (featur
 // ALL_FACTS). Keyed by which switches are on, as a string of 0s and 1s, in SWITCHED_FACTS' order
 // ('10100': scope facts and ties, no organisations, grudges or rumours): 32 combinations at most, and
 // with the rumours on, which of their sets (claims.ts `rumourSetKey`).
-const FACT_SETS = new Map<string, readonly Fact[]>([['00000', FACTS], [`11111|${rumourSetKey(ruleFeatures())}`, ALL_FACTS]]);
+const FACT_SETS = new Map<string, readonly Fact[]>([['00000', FACTS], [`11111|${rumourSetKey({ ...ruleFeatures(), [BRUMON_ROAD]: false })}`, ALL_FACTS]]);
+/** The same sets as Brúmon's road tells them (#2066), by the same keys: the same facts under the same ids, in new words. */
+const RETOLD_SETS = new Map<string, readonly Fact[]>();
 
 /**
  * The facts a run plays with, by its saved rule switches: with `scope-facts` on, the scope facts
@@ -197,15 +200,21 @@ const FACT_SETS = new Map<string, readonly Fact[]>([['00000', FACTS], [`11111|${
  * before what all Hollowford says of him), changes who they'd refer you to, and adds leads.
  * With `rumours-and-lies` on (#1580), each rumour as it reached the people on its path: theirs
  * alone, so the same holds. With `rumour-drift` on too (#1589), each bent by who told it, and
- * two more rumours (a debt, and a secret that leaked).
+ * two more rumours (a debt, and a secret that leaked). With `brumon-road` on (#2066), the same facts
+ * in Brúmon's words.
  */
 export function factsFor(features: FeatureSwitches | undefined): readonly Fact[] {
   const bits = SWITCHED_FACTS.map(s => (featureOn(features, s.feature) && (!s.needs || featureOn(features, s.needs)) ? '1' : '0')).join('');
   const key = bits.endsWith('1') ? `${bits}|${rumourSetKey(features)}` : bits;
-  let facts = FACT_SETS.get(key);
+  const brumon = brumonOn(features);
+  const sets = brumon ? RETOLD_SETS : FACT_SETS;
+  let facts = sets.get(key);
   if (!facts) {
     facts = [...FACTS, ...SWITCHED_FACTS.filter((_, i) => bits[i] === '1').flatMap(s => s.facts(features))];
-    FACT_SETS.set(key, facts);
+    // Only a fact whose words change is copied: claims.ts finds a rumour's hop by the fact itself
+    // (its rumours come retold already).
+    if (brumon) facts = facts.map(f => { const text = retell(f.text); return text === f.text ? f : { ...f, text }; });
+    sets.set(key, facts);
   }
   return facts;
 }

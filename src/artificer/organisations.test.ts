@@ -50,7 +50,8 @@ function sourceProblem(source: string): string | null {
   return null;
 }
 const EVERYONE: readonly Person[] = [...Object.values(VILLAGES).flatMap(v => v.people), ...TRAVELLERS];
-const ON = ruleFeatures();
+// The road as it was written: brumon-road.test.ts has the same road as Brúmon tells it (#2066).
+const ON: Record<string, boolean> = { ...ruleFeatures(), 'brumon-road': false };
 const OFF = { ...ON, organisations: false };
 const SENSITIVITIES: readonly Sensitivity[] = ['public', 'guarded', 'private', 'secret'];
 

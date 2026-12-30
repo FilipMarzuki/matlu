@@ -30,6 +30,7 @@ import { planqSv } from './sv/planq';
 import { forecastSv } from './sv/forecast';
 import { findsSv } from './sv/finds';
 import { keysSv } from './sv/keys';
+import { brumonSv, clansSv } from './sv/brumon';
 
 /**
  * Swedish (#1704). Written as Swedish for kids and grown-ups, not word for word from the English:
@@ -329,7 +330,7 @@ const core: Catalog = {
 };
 
 /** Every area by name, as en.ts has them (`enAreas`): duplicates.test.ts checks that no key is defined in two. */
-export const svAreas: Record<string, Catalog> = { core, openingSv, kitSv, campSv, mapSv, roadSv, peopleSv, journalSv, roadlogSv, encountersSv, claimsSv, queueSv, historySv, tabsSv, loreSv3, loreSv2, loreSv, apiSv, weatherSv, timeSv, distanceSv, maplearnSv, exploreSv, guideSv, survivalSv, feedbackSv, backdropSv, menySv, planqSv, forecastSv, findsSv, keysSv };
+export const svAreas: Record<string, Catalog> = { core, openingSv, kitSv, campSv, mapSv, roadSv, peopleSv, journalSv, roadlogSv, encountersSv, claimsSv, queueSv, historySv, tabsSv, loreSv3, loreSv2, loreSv, apiSv, weatherSv, timeSv, distanceSv, maplearnSv, exploreSv, guideSv, survivalSv, feedbackSv, backdropSv, menySv, planqSv, forecastSv, findsSv, keysSv, brumonSv, clansSv };
 
 export const sv: Catalog = {
   ...core,
@@ -365,4 +366,7 @@ export const sv: Catalog = {
   ...forecastSv,
   ...findsSv,
   ...keysSv,
+  // #2066, #2067: karavanvägen som Brúmon berättar den.
+  ...brumonSv,
+  ...clansSv,
 };

@@ -24,6 +24,7 @@ import { answerFor, tellsFor, TELLS, ASK_HOURS } from '../artificer/asks';
 import { playFacts } from '../artificer/history-in-play';
 import { pastAbout } from '../artificer/past-topics';
 import { SIGNS } from '../artificer/notice';
+import { brumonWordsFor } from '../artificer/brumon-words';
 import { QUESTION_CHARS } from '../artificer/free-questions';
 import { answerQuestion, parseLoreKey } from '../artificer/knowledge-questions';
 import { featureById, featureOn } from '../artificer/features';
@@ -62,13 +63,13 @@ function act(r: RoadState, id: string, label: string, hours: number, t: T, opts:
 // ── Route strip ─────────────────────────────────────────────────────────────
 
 /**
- * Greywind Reach → the villages → Mistheim, with the wagon where the caravan is. The days
+ * Greywind Reach → the villages → the city at the road's end, with the wagon where the caravan is. The days
  * left at this stop are the deadline here, the way the winter countdown was in the Reach.
  */
 export function routeStrip(r: RoadState, t: T = EN): string {
   const villages = ROUTE.filter(l => l.kind === 'village');
   // The place has no name yet (#1810).
-  const stops = [t('road.stopStart'), ...villages.map(v => (v.kind === 'village' ? v.name : '')), 'Mistheim'];
+  const stops = [t('road.stopStart'), ...villages.map(v => (v.kind === 'village' ? v.name : '')), t('road.city')];
   // Where the wagon is: stop i, or between stops i and i+1 (travel leg).
   const villageIdx = (leg: number): number => ROUTE.slice(0, leg + 1).filter(l => l.kind === 'village').length;
   const leg = legOf(r);
@@ -120,7 +121,7 @@ function wagonView(r: RoadState, ui: RoadUi, t: T): string {
   return `<div class="cols">
     <section class="box wagon"><p class="eyebrow">${esc(t('road.onTheWagon'))}</p>
       <div class="wagonart" aria-hidden="true">🐂🐂 🛞━━🛞 <span>⛺</span> 🛞━━🛞</div>
-      <p class="mood">${esc(t('road.wagonMood', { to }))}</p>
+      <p class="mood">${esc(t('road.wagonMood', { to: brumonWordsFor(r.features, to) }))}</p>
       ${r.owesHelp ? `<p class="owed">${plural(t, 'road.owesHtml', r.owesHelp, { where: esc(to === 'Hollowford' ? 'Hollowford' : t('road.nextVillage')) })}</p>` : ''}
       <p class="fgroup">${esc(t(tradeTerms(r) ? 'road.fellowTrade' : 'road.fellow'))}</p>
       <div class="people">${travellers.map(p => personCard(r, p, p === open, ui, t)).join('')}</div>
@@ -180,7 +181,7 @@ function personCard(r: RoadState, p: Person, open: boolean, ui: RoadUi, t: T): s
   const quest = questsHere(r).find(q => q.giver === p.id) ?? Object.keys(r.quests).map(questById).find(q => q?.giver === p.id && r.quests[q.id] === 'active');
   const trades = !!tradeTerms(r) && tradeTerms(r)!.trader === p.id;
   // Signs you've noticed (#1496): what they showed of something you were turning over.
-  const seen = (r.noticed?.[p.id] ?? []).map(k => SIGNS[p.id]?.[k]).filter((x): x is string => !!x).map(x => simLine(x, t));
+  const seen = (r.noticed?.[p.id] ?? []).map(k => SIGNS[p.id]?.[k]).filter((x): x is string => !!x).map(x => simLine(brumonWordsFor(r.features, x), t));
   const sent = sentBy(r, p.id, t);
   const icons = [seen.length && `<span title="${esc(seen.join(' '))}">👁</span>`, lore && `<span title="${esc(t('road.moreToTell'))}">📜</span>`, quest && `<span title="${esc(t('road.hasQuest'))}">❗</span>`, p.teaches && `<span title="${esc(t('road.teaches', { skill: t(`skill.${p.teaches.skill}`).toLowerCase() }))}">🎓</span>`, trades && `<span title="${esc(t('road.trades'))}">⚖️</span>`].filter(Boolean).join('');
   return `<button class="pcard ${open ? 'on' : ''}" data-person="${esc(p.id)}" aria-expanded="${open}">
@@ -291,8 +292,8 @@ function conversation(r: RoadState, p: Person, told: number, ui: RoadUi, t: T): 
     // Their people's ways, told to a free question (#1611): kept as a lore key, said again as
     // they'd say it now (the words depend on trust, and the save keeps only the key).
     if (parseLoreKey(k)) {
-      // In the same place as when they said it (#1619), so it reads the same.
-      const lore = answerQuestion(p, k, r.trust[p.id] ?? 0, [], { place: questionPlace(r) });
+      // In the same place as when they said it (#1619), and as who they are in this run (#1631, #2066), so it reads the same.
+      const lore = answerQuestion(asPlayed(p, r.features), k, r.trust[p.id] ?? 0, [], { place: questionPlace(r) });
       const label = questionAboutText(k, t);
       return lore.kind === 'told' ? toldLine(cap(label), simLine(lore.answer.text, t)) : '';
     }
@@ -313,7 +314,7 @@ function conversation(r: RoadState, p: Person, told: number, ui: RoadUi, t: T): 
     <div class="runbar">${act(r, `talk:${p.id}`, esc(t('talk.chat')), TALK_HOURS, t)}${ask}${tells}</div>
     ${f ? '' : `<p class="mood">${esc(t('talk.setFocus'))}</p>`}
     ${freeQuestion(r, p, ui, t)}
-    ${(r.noticed?.[p.id] ?? []).map(k => SIGNS[p.id]?.[k]).filter(Boolean).map(sign => `<p class="mood told">👁 ${esc(simLine(sign!, t))}</p>`).join('')}
+    ${(r.noticed?.[p.id] ?? []).map(k => SIGNS[p.id]?.[k]).filter(Boolean).map(sign => `<p class="mood told">👁 ${esc(simLine(brumonWordsFor(r.features, sign!), t))}</p>`).join('')}
     ${(r.leads ?? []).filter(l => l.who === p.id).map(l => `<p class="mood told">🧭 ${esc(t('talk.sentYou', { name: personById(l.from)?.name ?? l.from, about: aboutKeyText(l.about, t) }))}</p>`).join('')}
     ${answers ? `<p class="fgroup">${esc(t('talk.toldYou'))}</p>${answers}` : ''}</div>`;
 }

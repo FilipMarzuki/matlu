@@ -479,7 +479,7 @@ function roadStatus(r: RoadState): string {
 }
 
 function outcomeWord(a: AppState): string {
-  if (a.stage === 'road' && a.road?.outcome) return a.road.outcome.kind === 'arrived' ? 'reached Mistheim' : a.road.outcome.kind;
+  if (a.stage === 'road' && a.road?.outcome) return a.road.outcome.kind === 'arrived' ? 'reached the city' : a.road.outcome.kind;
   if (a.stayed) return 'stayed in the Reach at the thaw';
   const o = a.sim.outcome;
   return o ? `${o.kind}${o.grade ? ` (${o.grade})` : ''} on day ${a.sim.day}` : 'unknown';

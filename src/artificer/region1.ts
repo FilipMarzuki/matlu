@@ -59,6 +59,7 @@ import { builtWarmth, builtWarmthOn, naturalRoof, siteShelterText } from './buil
 import { thermalOn, thermalNight, thermalEffects, sleeperEnvironment, type ThermalNight } from './thermal';
 import { ACTION_VISIBILITY, EXPLORE_GROWS, FOLDED_INTO_EXPLORE, LOOK_LOCK, TIER_LINE, exploreTier, tierRaised, subActionLock, newlyOpen, STONE_GATHERING, QUARRY_TECHNIQUE, QUARRY_UNLOCK, STONE_GATHER_FIND_NOTE } from './action-unlocks';
 import { ringWordsFor } from './distance-words';
+import { brumonWordsFor } from './brumon-words';
 import { wayOf, wayOptions, isHeading, type Way, headOut, lookHere, lookFromCamp, walksBackFirst, walkBackHours, walkBackLine, backAtCamp, awayFromCamp, directedOn } from './directed-explore';
 import { walkTrip, walkOn, legAt, noteWalk, tripLine, endWalk, pathHome, type Trip, type TrailDay } from './walk-the-map';
 import { withHeadingLock, wayLock, headingExtraHours, needleLock, needleGate, makeNeedleCompass, steerHeading, NEEDLE_HOURS, type NeedleCompass } from './compass-heading';
@@ -558,9 +559,11 @@ function clone(s: Region1State): Region1State {
   };
 }
 
-// With `distance-not-rings` on (#1752), every line the journal keeps says distances, not rings (distance-words.ts).
+// With `distance-not-rings` on (#1752), every line the journal keeps says distances, not rings (distance-words.ts),
+// and with `brumon-road` on (#2066), the people met are Brúmon's (brumon-words.ts).
+const wordsFor = (s: Pick<Region1State, 'config'>, text: string): string => brumonWordsFor(s.config.world.features, ringWordsFor(s, text));
 const say = (s: Region1State, text: string, kind: LogEntry['kind'], at?: LogEntry['at']): void => {
-  const said = ringWordsFor(s, text);
+  const said = wordsFor(s, text);
   s.log.push(at ? { day: s.day, text: said, kind, at } : { day: s.day, text: said, kind });
 };
 
@@ -4158,7 +4161,7 @@ export function sleepNight(next: Sleeper, o: NightOpts): NightResult {
   const hoursWorked = next.hoursToday;
   // On the Reach (a run with its switches), said as distances with `distance-not-rings` on (#1752).
   const config = (next as Partial<Pick<Region1State, 'config'>>).config;
-  const say = (text: string, kind: LogEntry['kind']): void => { next.log.push({ day: next.day, text: config ? ringWordsFor({ config }, text) : text, kind }); };
+  const say = (text: string, kind: LogEntry['kind']): void => { next.log.push({ day: next.day, text: config ? wordsFor({ config }, text) : text, kind }); };
 
   // Food and water are separate needs, and both are needed to recover (#1233).
   // Fresh food first; when it's gone, the winter larder (#1302).
