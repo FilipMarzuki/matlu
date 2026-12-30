@@ -4,6 +4,8 @@
 
 ## Decision
 
+**The Artificer (owner, 2026-12-30):** it is set inside Brúmon, whose people are beastkin clans, and Brúmon's lore wins there over the list below. See [`brumon-lore.md`](brumon-lore.md).
+
 There is **one race vocabulary** in Matlu: the **18 Mistheim Peoples**, the 15 first named in `WORLD.md` and scored in `AXES.md`, the Wildkin, and the two human Peoples, the Riksfolk and the Strandfolk (all added 2026-10-11, below).
 
 | # | People | Notes |
